@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPQ Strike Zone Matrix v6</title>
+    <style>
+        /* HubSpot Design System Colors and Typography */
+        :root {
+            --hs-primary: #ff7a59;
+            --hs-primary-dark: #ff5c35;
+            --hs-secondary: #00bda5;
+            --hs-dark-blue: #213343;
+            --hs-slate: #2e475d;
+            --hs-gray-dark: #516f90;
+            --hs-gray: #7c98b6;
+            --hs-gray-light: #cbd6e2;
+            --hs-gray-lighter: #f5f8fa;
+            --hs-success: #00bda5;
+            --hs-warning: #f7761f;
+            --hs-danger: #f2545b;
+            --hs-purple: #6a78d1;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        @media print {
+            @page {
+                size: landscape;
+                margin: 0.5in;
+            }
+            body {
+                background: white !important;
+            }
+            .container {
+                box-shadow: none !important;
+                max-width: 100% !important;
+            }
+        }
+        
+        body {
+            font-family: 'Lexend Deca', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            line-height: 1.4;
+            color: var(--hs-slate);
+            background: white;
+            padding: 15px;
+            font-size: 11px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+        }
+        
+        /* Header Styles */
+        .header {
+            border-bottom: 3px solid var(--hs-primary);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: var(--hs-dark-blue);
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            color: var(--hs-gray);
+            font-size: 13px;
+            font-weight: 400;
+        }
+        
+        /* Progress Arrow */
+        .progress-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px 0;
+            padding: 12px;
+            background: linear-gradient(90deg, #00bda5 0%, #00bda5 25%, #f7761f 50%, #f2545b 100%);
+            border-radius: 6px;
+            color: white;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        
+        .arrow-text {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            padding: 0 20px;
+        }
+        
+        /* Zone Headers (Column Headers) */
+        .zone-headers {
+            display: grid;
+            grid-template-columns: 120px repeat(4, 1fr);
+            gap: 2px;
+            margin-bottom: 2px;
+        }
+        
+        .zone-header {
+            padding: 10px;
+            text-align: center;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: white;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+        
+        .zone-header.label {
+            background: var(--hs-dark-blue);
+        }
+        
+        .zone-header.bullseye {
+            background: var(--hs-success);
+        }
+        
+        .zone-header.inner {
+            background: #17b897;
+        }
+        
+        .zone-header.middle {
+            background: var(--hs-warning);
+        }
+        
+        .zone-header.outer {
+            background: var(--hs-danger);
+        }
+        
+        /* Content Grid */
+        .content-row {
+            display: grid;
+            grid-template-columns: 120px repeat(4, 1fr);
+            gap: 2px;
+            margin-bottom: 2px;
+        }
+        
+        .row-label {
+            background: var(--hs-slate);
+            color: white;
+            padding: 10px;
+            font-weight: 500;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .cell {
+            padding: 10px;
+            font-size: 10px;
+            line-height: 1.4;
+        }
+        
+        /* Zone-specific cell coloring */
+        .cell.bullseye {
+            background: #e6fffa;
+        }
+        
+        .cell.inner {
+            background: #f0fdf9;
+        }
+        
+        .cell.middle {
+            background: #fff9f0;
+        }
+        
+        .cell.outer {
+            background: #fff5f5;
+        }
+        
+        /* Typography */
+        strong {
+            color: var(--hs-dark-blue);
+            font-weight: 600;
+        }
+        
+        /* Lists */
+        ul {
+            margin: 4px 0;
+            padding-left: 12px;
+        }
+        
+        li {
+            margin: 2px 0;
+            color: var(--hs-gray-dark);
+        }
+        
+        /* Badges */
+        .win-rate {
+            display: inline-block;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: 600;
+            font-size: 9px;
+            color: white;
+            margin: 2px 0;
+        }
+        
+        .win-rate-high {
+            background: var(--hs-success);
+        }
+        
+        .win-rate-medium {
+            background: var(--hs-warning);
+        }
+        
+        .win-rate-low {
+            background: var(--hs-danger);
+        }
+        
+        .timeline {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin: 2px 0;
+        }
+        
+        .timeline-q4 {
+            background: var(--hs-primary);
+            color: white;
+        }
+        
+        .timeline-late-q4 {
+            background: var(--hs-purple);
+            color: white;
+        }
+        
+        .timeline-q1 {
+            background: var(--hs-slate);
+            color: white;
+        }
+        
+        /* Industry labels */
+        .industry {
+            color: var(--hs-primary);
+            font-weight: 600;
+            display: block;
+            margin: 4px 0;
+        }
+        
+        /* Challenge box */
+        .challenge {
+            background: #fff3cd;
+            padding: 3px 5px;
+            border-radius: 3px;
+            margin: 4px 0;
+            font-size: 9px;
+            border-left: 2px solid var(--hs-warning);
+        }
+        
+        /* Differentiator */
+        .diff {
+            color: var(--hs-secondary);
+            font-weight: bold;
+        }
+        
+        /* Examples box */
+        .examples {
+            background: rgba(255,255,255,0.7);
+            padding: 4px;
+            border-radius: 3px;
+            margin: 4px 0;
+        }
+        
+        /* Why I Buy Box */
+        .why-buy {
+            background: linear-gradient(135deg, rgba(255,122,89,0.1), rgba(0,189,165,0.1));
+            padding: 6px;
+            border-radius: 4px;
+            margin: 4px 0;
+            border-left: 3px solid var(--hs-primary);
+            font-style: italic;
+            color: var(--hs-dark-blue);
+        }
+        
+        /* Footer */
+        .footer {
+            margin-top: 25px;
+            padding-top: 12px;
+            border-top: 2px solid var(--hs-gray-light);
+            text-align: center;
+            color: var(--hs-gray);
+            font-size: 10px;
+        }
+        
+        /* Divider for visual sections */
+        .section-divider {
+            margin: 8px 0;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            padding-top: 8px;
+        }
+        
+        /* TAM indicator */
+        .tam-indicator {
+            display: inline-block;
+            background: var(--hs-purple);
+            color: white;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 600;
+            margin: 2px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>CPQ Strike Zone Matrix v6</h1>
+            <p class="subtitle">Customer Complexity Spectrum with Voice of Customer • Q4 2025 → Q1 2026</p>
+        </div>
+        
+        <div class="progress-arrow">
+            <div class="arrow-text">
+                <span>🎯 BULLSEYE (Standardize)</span>
+                <span>← FEATURES EXPAND TARGET MARKET →</span>
+                <span>OUTER ZONE (Governance) 🎲</span>
+            </div>
+        </div>
+        
+        <!-- Zone Headers -->
+        <div class="zone-headers">
+            <div class="zone-header label">ZONES →</div>
+            <div class="zone-header bullseye">🎯 BULLSEYE<br/>50%+ WIN RATE</div>
+            <div class="zone-header inner">⭕ INNER<br/>30%+ WIN RATE</div>
+            <div class="zone-header middle">⭕⭕ MIDDLE<br/>20% WIN RATE</div>
+            <div class="zone-header outer">⭕⭕⭕ OUTER<br/>&lt;10% WIN RATE</div>
+        </div>
+        
+        <!-- Customer Profile Row -->
+        <div class="content-row">
+            <div class="row-label">CUSTOMER PROFILE</div>
+            <div class="cell bullseye">
+                <strong>Primary Value:</strong> Standardize quoting/pricing<br/>
+                <strong>Sales Team:</strong> &lt;5 reps<br/>
+                <span class="industry">Industry: SaaS</span>
+                <ul>
+                    <li>No current quoting process</li>
+                    <li>Small product catalogue</li>
+                    <li>Seeking standardization</li>
+                    <li>Some approvals needed</li>
+                    <li>Creating proposals manually</li>
+                    <li>Found Legacy Quotes not ideal</li>
+                    <li>Using PandaDoc/OneFlow basics</li>
+                </ul>
+                <span class="tam-indicator">TAM: [# Accounts]</span>
+            </div>
+            <div class="cell inner">
+                <strong>Primary Value:</strong> Consolidate vendors/spend<br/>
+                <strong>Sales Team:</strong> 5-25 reps<br/>
+                <span class="industry">Industry: Mature SaaS + Light Services</span>
+                <ul>
+                    <li>5-25 sellers</li>
+                    <li>Larger HubSpot partners</li>
+                    <li>Want vendor consolidation</li>
+                    <li>Some Legacy Quotes users</li>
+                    <li>Need formal standardization</li>
+                </ul>
+                <div class="challenge">Challenge: Over-prescribed by vendor</div>
+                <span class="tam-indicator">TAM: [# Accounts]</span>
+            </div>
+            <div class="cell middle">
+                <strong>Primary Value:</strong> Compliance & complex config<br/>
+                <strong>Sales Team:</strong> 25-100 reps<br/>
+                <span class="industry">Industry: Managed Services & VAR</span>
+                <ul>
+                    <li>Legacy Quotes power users</li>
+                    <li>Multiple downstream stakeholders</li>
+                    <li>Need tiered pricing</li>
+                    <li>Price books by segment</li>
+                    <li>Advanced approvals</li>
+                </ul>
+                <div class="challenge">Challenges: Data migration, SFDC replacement, process change</div>
+                <span class="tam-indicator">TAM: [# Accounts]</span>
+            </div>
+            <div class="cell outer">
+                <strong>Primary Value:</strong> Governance & design-to-order<br/>
+                <strong>Sales Team:</strong> 100+ reps<br/>
+                <span class="industry">Industry: Manufacturing (Engineer-to-order)</span>
+                <ul>
+                    <li>SKU configuration by specs</li>
+                    <li>Weight/dimension calculations</li>
+                    <li>Custom manufacturing processes</li>
+                    <li>Need 3D CAD integration</li>
+                    <li>Warehouse systems connect</li>
+                    <li>Advanced CPQ users</li>
+                </ul>
+                <span class="tam-indicator">TAM: [# Accounts]</span>
+            </div>
+        </div>
+        
+        <!-- Why I Buy Row -->
+        <div class="content-row">
+            <div class="row-label">WHY I BUY</div>
+            <div class="cell bullseye">
+                <div class="why-buy">
+                    "Going from nothing to standing up a process is super easy and fast!"<br/><br/>
+                    "This prevents over-engineering our quoting-to-booking process so back office isn't bogged down"<br/><br/>
+                    "I've seen this movie before - getting ahead of good quoting will enable us to scale faster"
+                </div>
+            </div>
+            <div class="cell inner">
+                <div class="why-buy">
+                    "I need to implement standardization because we're bringing in more people in Sales and Customer Success"<br/><br/>
+                    "More first-line leaders means more enablement needed to adhere to our pricing and packaging strategy"<br/><br/>
+                    "Vendor consolidation will save us time and money"
+                </div>
+            </div>
+            <div class="cell middle">
+                <div class="why-buy">
+                    "Compliant quoting is required - we have multiple stakeholders downstream who need different things"<br/><br/>
+                    "Fulfillment, Buying & Shipping, Implementation, Professional Services, and ERP all need specific data"<br/><br/>
+                    "Our complexity requires governance at every step"
+                </div>
+            </div>
+            <div class="cell outer">
+                <div class="why-buy">
+                    "We sell so many different things that reps don't have time navigating multiple systems"<br/><br/>
+                    "We need a place that governs quote assembly or even SKU assembly process"<br/><br/>
+                    "Custom integrations with warehouses, calculators, 3D CAD systems are table stakes"
+                </div>
+            </div>
+        </div>
+        
+        <!-- Examples Row -->
+        <div class="content-row">
+            <div class="row-label">CUSTOMER EXAMPLES</div>
+            <div class="cell bullseye">
+                <div class="examples">
+                    <strong>Named Accounts:</strong><br/>
+                    • Quick2Bid<br/>
+                    • Small HubSpot Partners<br/>
+                    • Growing SaaS startups<br/>
+                    • Companies &lt;5 sellers
+                </div>
+            </div>
+            <div class="cell inner">
+                <div class="examples">
+                    <strong>Named Accounts:</strong><br/>
+                    • Workleap<br/>
+                    • New Breed (Elite Partner)<br/>
+                    • CtrlPrint<br/>
+                    • Ninjio<br/>
+                    • FinQuery
+                </div>
+            </div>
+            <div class="cell middle">
+                <div class="examples">
+                    <strong>Named Accounts:</strong><br/>
+                    • Imagine LLC<br/>
+                    • IMPACT<br/>
+                    • Growth Ops Firm<br/>
+                    • Terrantic<br/>
+                    • 100 Thieves<br/>
+                    • ARC Document Solutions<br/>
+                    • IBML<br/>
+                    • Noregon
+                </div>
+            </div>
+            <div class="cell outer">
+                <div class="examples">
+                    <strong>Target Profile:</strong><br/>
+                    • Manufacturing firms<br/>
+                    • Custom fabricators<br/>
+                    • Complex engineering services<br/>
+                    <em>[Account mapping needed]</em>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Requirements Row -->
+        <div class="content-row">
+            <div class="row-label">KEY REQUIREMENTS</div>
+            <div class="cell bullseye">
+                <ul>
+                    <li><strong>Template customization</strong></li>
+                    <li><strong>E-signature</strong></li>
+                    <li><strong>Create quotes easily</strong> from deals</li>
+                    <li><strong>Display totals</strong> easily</li>
+                    <li>Basic tokens & merge fields</li>
+                    <li>Simple approval workflow</li>
+                </ul>
+            </div>
+            <div class="cell inner">
+                <ul>
+                    <li><strong>Bundles</strong> with consolidated items</li>
+                    <li><strong>Conditional content</strong></li>
+                    <li><strong>Buyer modifications</strong></li>
+                    <li>Advanced template customization</li>
+                    <li>Buyer-input data fields</li>
+                    <li>E-sign flexibility (serial/parallel)</li>
+                    <li>Multiple quote options</li>
+                    <li><strong>Auto-calc sales tax</strong></li>
+                </ul>
+            </div>
+            <div class="cell middle">
+                <ul>
+                    <li><strong>Price Books</strong> (geo/segment/channel)</li>
+                    <li><strong>Product Rules:</strong>
+                        <ul>
+                            <li>Auto-assign products</li>
+                            <li>Constraint declarations</li>
+                        </ul>
+                    </li>
+                    <li>Custom modules</li>
+                    <li><strong>Shipping calculation</strong> via integration</li>
+                    <li>Payment schedule automation</li>
+                    <li>Advanced tax handling</li>
+                </ul>
+            </div>
+            <div class="cell outer">
+                <ul>
+                    <li><strong>Custom calculators</strong></li>
+                    <li>Dynamic SKU generation</li>
+                    <li>Weight/dimension configs</li>
+                    <li>3D CAD integration</li>
+                    <li>Warehouse system connects</li>
+                    <li>Deal room integration</li>
+                    <li>Multi-entity/currency</li>
+                    <li>ERP deep integration</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Competitors Row -->
+        <div class="content-row">
+            <div class="row-label">COMPETITORS & DIFFERENTIATION</div>
+            <div class="cell bullseye">
+                <strong>Current Competitors:</strong><br/>
+                • PandaDoc<br/>
+                • OneFlow<br/>
+                • Legacy Quotes (rejected)<br/>
+                • Google Drive / MS Office<br/>
+                • ChatGPT/Claude (DIY)<br/>
+                <div class="section-divider"></div>
+                <strong>Commerce Hub Wins:</strong><br/>
+                <span class="diff">⌃</span> Faster quote generation<br/>
+                <span class="diff">⌃</span> Integrated e-sign<br/>
+                <span class="diff">⌃</span> Automated data sync<br/>
+                <span class="diff">⌃</span> No separate login
+            </div>
+            <div class="cell inner">
+                <strong>Current Competitors:</strong><br/>
+                • PandaDoc (advanced)<br/>
+                • OneFlow<br/>
+                • Legacy Quotes<br/>
+                <div class="section-divider"></div>
+                <strong>Commerce Hub Wins:</strong><br/>
+                <span class="diff">⌃</span> Ease of deployment<br/>
+                <span class="diff">⌃</span> Better visibility/reporting<br/>
+                <span class="diff">⌃</span> Increased automation<br/>
+                <span class="diff">⌃</span> Single platform/vendor
+            </div>
+            <div class="cell middle">
+                <strong>Current Competitors:</strong><br/>
+                • DealHub<br/>
+                • Quote.Hapily<br/>
+                • PandaDoc CPQ<br/>
+                • Glean Quote<br/>
+                • ConnectWise<br/>
+                • Legacy Quotes (advanced)<br/>
+                <div class="section-divider"></div>
+                <strong>Commerce Hub Wins:</strong><br/>
+                <span class="diff">⌃</span> HubSpot native<br/>
+                <span class="diff">⌃</span> Simpler than enterprise<br/>
+                <span class="diff">⌃</span> Faster deployment<br/>
+                ⚠️ Feature gaps remain
+            </div>
+            <div class="cell outer">
+                <strong>Current Competitors:</strong><br/>
+                • DealHub (enterprise)<br/>
+                • MobileForce<br/>
+                • Salesforce CPQ<br/>
+                • Oracle CPQ<br/>
+                • Apttus/Conga<br/>
+                <div class="section-divider"></div>
+                <strong>Why We Struggle:</strong><br/>
+                ❌ Feature gaps<br/>
+                ❌ Integration depth<br/>
+                ❌ Scale concerns<br/>
+                ❌ Customization limits
+            </div>
+        </div>
+        
+        <!-- Strategy & Timeline Row -->
+        <div class="content-row">
+            <div class="row-label">STRATEGY & TIMELINE</div>
+            <div class="cell bullseye">
+                <span class="timeline timeline-q4">Q4 2025</span><br/><br/>
+                <strong>Focus:</strong><br/>
+                • Land & expand<br/>
+                • Build social proof<br/>
+                • Perfect the basics<br/>
+                • Quick wins<br/><br/>
+                <strong>Revenue:</strong><br/>
+                Low per account,<br/>
+                High volume play<br/><br/>
+                <strong>Sales Motion:</strong><br/>
+                Self-serve + PLG
+            </div>
+            <div class="cell inner">
+                <span class="timeline timeline-q4">Q4 2025</span><br/><br/>
+                <strong>Focus:</strong><br/>
+                • Migration support<br/>
+                • Feature parity<br/>
+                • Partner enablement<br/>
+                • Consolidation story<br/><br/>
+                <strong>Revenue:</strong><br/>
+                High per account,<br/>
+                Core revenue driver<br/><br/>
+                <strong>Sales Motion:</strong><br/>
+                Sales-assisted
+            </div>
+            <div class="cell middle">
+                <span class="timeline timeline-late-q4">Late Q4</span><br/><br/>
+                <strong>Focus:</strong><br/>
+                • Feature development<br/>
+                • Competitive displacement<br/>
+                • Compliance story<br/>
+                • Process migration<br/><br/>
+                <strong>Revenue:</strong><br/>
+                Medium revenue,<br/>
+                Opportunistic<br/><br/>
+                <strong>Sales Motion:</strong><br/>
+                Sales-led + Services
+            </div>
+            <div class="cell outer">
+                <span class="timeline timeline-q1">Q1 2026+</span><br/><br/>
+                <strong>Focus:</strong><br/>
+                • Monitor & learn<br/>
+                • Partnership exploration<br/>
+                • Custom solutions<br/>
+                • Long-term vision<br/><br/>
+                <strong>Revenue:</strong><br/>
+                High risk/reward,<br/>
+                Strategic bets<br/><br/>
+                <strong>Sales Motion:</strong><br/>
+                Enterprise + Custom
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>Revenue Goals:</strong> 2025: ~$4.7M | 2026: $34M+ | <strong>Strategy:</strong> Start with high-win-rate standardization plays, expand capabilities to capture compliance-driven deals</p>
+            <p><strong>Key Insight:</strong> Features don't just add capability - they migrate entire customer segments leftward toward our strike zone</p>
+        </div>
+    </div>
+</body>
+</html>
